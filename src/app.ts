@@ -115,9 +115,7 @@ app.use(
             // picking up dashboard updates quickly.
             if (/\.html(\.br|\.gz)?$/.test(servedPath)) {
                 res.setHeader('Cache-Control', 'public, max-age=60')
-            } else if (
-                servedPath.includes(`${path.sep}static${path.sep}`)
-            ) {
+            } else if (servedPath.includes(`${path.sep}static${path.sep}`)) {
                 // Files under static/ are content-hashed by the frontend
                 // build, so their bytes never change for a given URL.
                 res.setHeader(

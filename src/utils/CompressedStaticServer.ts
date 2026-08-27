@@ -12,7 +12,14 @@ import Logger from './Logger'
  * the critical path of the first load.
  */
 
-const COMPRESSIBLE_EXTENSIONS = ['.js', '.css', '.html', '.svg', '.json', '.txt']
+const COMPRESSIBLE_EXTENSIONS = [
+    '.js',
+    '.css',
+    '.html',
+    '.svg',
+    '.json',
+    '.txt',
+]
 
 // Files smaller than this are not worth a sibling; the compression overhead
 // and the extra fs lookups outweigh the byte savings.
@@ -35,8 +42,10 @@ const brotliCompress = (buffer: Buffer) =>
 
 const gzipCompress = (buffer: Buffer) =>
     new Promise<Buffer>((resolve, reject) => {
-        zlib.gzip(buffer, { level: zlib.constants.Z_BEST_COMPRESSION }, (err, result) =>
-            err ? reject(err) : resolve(result)
+        zlib.gzip(
+            buffer,
+            { level: zlib.constants.Z_BEST_COMPRESSION },
+            (err, result) => (err ? reject(err) : resolve(result))
         )
     })
 
