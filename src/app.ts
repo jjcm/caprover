@@ -18,6 +18,10 @@ import ThemePublicRouter from './routes/public/ThemePublicRouter'
 import UserRouter from './routes/user/UserRouter'
 import CaptainManager from './user/system/CaptainManager'
 import CaptainConstants from './utils/CaptainConstants'
+import {
+    precompressStaticAssets,
+    serveCompressedSiblings,
+} from './utils/CompressedStaticServer'
 import Logger from './utils/Logger'
 import Utils from './utils/Utils'
 
@@ -98,7 +102,30 @@ app.use(function (req, res, next) {
     next()
 })
 
-app.use(express.static(path.join(__dirname, '../dist-frontend')))
+const distFrontendDir = path.join(__dirname, '../dist-frontend')
+
+precompressStaticAssets(distFrontendDir).catch((err) => Logger.e(err))
+
+app.use(serveCompressedSiblings(distFrontendDir))
+app.use(
+    express.static(distFrontendDir, {
+        setHeaders: (res, servedPath) => {
+            // Let repeat visits reuse the HTML shell briefly instead of
+            // paying a revalidation round trip on every load, while still
+            // picking up dashboard updates quickly.
+            if (/\.html(\.br|\.gz)?$/.test(servedPath)) {
+                res.setHeader('Cache-Control', 'public, max-age=60')
+            } else if (servedPath.includes(`${path.sep}static${path.sep}`)) {
+                // Files under static/ are content-hashed by the frontend
+                // build, so their bytes never change for a given URL.
+                res.setHeader(
+                    'Cache-Control',
+                    'public, max-age=31536000, immutable'
+                )
+            }
+        },
+    })
+)
 
 app.use(express.static(path.join(__dirname, 'public')))
 
