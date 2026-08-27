@@ -107,7 +107,18 @@ const distFrontendDir = path.join(__dirname, '../dist-frontend')
 precompressStaticAssets(distFrontendDir).catch((err) => Logger.e(err))
 
 app.use(serveCompressedSiblings(distFrontendDir))
-app.use(express.static(distFrontendDir))
+app.use(
+    express.static(distFrontendDir, {
+        setHeaders: (res, servedPath) => {
+            // Let repeat visits reuse the HTML shell briefly instead of
+            // paying a revalidation round trip on every load, while still
+            // picking up dashboard updates quickly.
+            if (/\.html(\.br|\.gz)?$/.test(servedPath)) {
+                res.setHeader('Cache-Control', 'public, max-age=60')
+            }
+        },
+    })
+)
 
 app.use(express.static(path.join(__dirname, 'public')))
 
